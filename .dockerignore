@@ -1,0 +1,16 @@
+.DS_Store
+.git
+.gitignore
+docs
+README.md
+.env
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+node_modules
+build
+staticfiles/
+*.log
+Dockerfile
+.dockerignore
