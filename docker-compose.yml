@@ -1,0 +1,36 @@
+# Local pilot environment: Django application + PostgreSQL (NFR-02).
+# Usage: docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: seg4105
+      POSTGRES_USER: seg4105
+      POSTGRES_PASSWORD: seg4105
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seg4105 -d seg4105"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      DB_ENGINE: postgresql
+      DB_NAME: seg4105
+      DB_USER: seg4105
+      DB_PASSWORD: seg4105
+      DB_HOST: db
+      DB_PORT: "5432"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

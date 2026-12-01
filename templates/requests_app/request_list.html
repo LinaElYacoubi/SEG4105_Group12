@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{% if is_staff_user %}All support requests{% else %}My support requests{% endif %}</h1>
+  <a class="btn btn-primary" href="{% url 'requests:create' %}">New request</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select class="form-select" name="status" onchange="this.form.submit()">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}
+      <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th><th>Title</th><th>Category</th>{% if is_staff_user %}<th>Requester</th>{% endif %}
+        <th>Status</th><th>Assigned to</th><th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in requests %}
+      <tr>
+        <td><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a></td>
+        <td>{{ req.title }}</td>
+        <td>{{ req.get_category_display }}</td>
+        {% if is_staff_user %}<td>{{ req.requester.get_username }}</td>{% endif %}
+        <td><span class="badge {% if req.is_open %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ req.get_status_display }}</span></td>
+        <td>{{ req.assigned_to.get_username|default:"—" }}</td>
+        <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No requests yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
