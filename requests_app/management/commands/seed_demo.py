@@ -54,7 +54,9 @@ class Command(BaseCommand):
             )
             if created:
                 user.set_password(DEMO_PASSWORD)
-                user.save()
+            # is_staff lets demo users sign in at /admin/ until the accounts module adds a login page.
+            user.is_staff = True
+            user.save()
             user.groups.add(groups[group])
             users[username] = user
         self.stdout.write(f"Users ready (password for all: {DEMO_PASSWORD}): {', '.join(users)}")
