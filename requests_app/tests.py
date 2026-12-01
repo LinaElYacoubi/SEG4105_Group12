@@ -1,4 +1,5 @@
 """Tests for the requests module: FR-03 (unique ID), FR-05 (status history), NFR-04 (access)."""
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db import IntegrityError
@@ -97,7 +98,7 @@ class ViewTests(TestCase):
     def test_anonymous_is_redirected_to_login(self):
         response = self.client.get(reverse("requests:list"))
         self.assertEqual(response.status_code, 302)
-        self.assertIn(reverse("login"), response["Location"])
+        self.assertIn(settings.LOGIN_URL, response["Location"])
 
     def test_requester_can_submit_request(self):
         self.client.force_login(self.bob)

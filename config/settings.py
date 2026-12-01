@@ -123,7 +123,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'America/Toronto'
+TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
@@ -145,10 +145,3 @@ MAILERS = {
     },
 }
 
-
-# Authentication
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth
-
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'requests:list'
-LOGOUT_REDIRECT_URL = 'login'

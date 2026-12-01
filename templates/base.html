@@ -18,18 +18,7 @@
         <li class="nav-item"><a class="nav-link" href="{% url 'requests:create' %}">New request</a></li>
         {% endif %}
       </ul>
-      <ul class="navbar-nav">
-        {% if user.is_authenticated %}
-        <li class="nav-item"><span class="navbar-text me-3">{{ user.get_username }}</span></li>
-        <li class="nav-item">
-          <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}
-            <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
-          </form>
-        </li>
-        {% else %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
-        {% endif %}
-      </ul>
+      {% if user.is_authenticated %}<span class="navbar-text">{{ user.get_username }}</span>{% endif %}
     </div>
   </div>
 </nav>

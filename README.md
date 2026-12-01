@@ -17,7 +17,7 @@ python manage.py seed_demo        # demo users (alice, bob, sam, carla / demo123
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and log in. Without configuration the app uses a local SQLite file.
+Requests module: http://127.0.0.1:8000/requests/ (log in via /admin/ until the accounts module is merged). Without configuration the app uses a local SQLite file.
 
 ### PostgreSQL (pilot database, NFR-02)
 
@@ -33,14 +33,3 @@ docker compose exec web python manage.py seed_demo
 ```bash
 python manage.py test
 ```
-
-## Modules
-
-| App | Requirements | Owner |
-| --- | --- | --- |
-| `requests_app` | FR-03 unique request ID, FR-05 status history, NFR-02 database | Gurjot |
-| `accounts` | FR-01, NFR-03, NFR-04 | Lina |
-| `booking`, `notifications` | FR-02, FR-06, FR-07 | Abbaba |
-| `dashboard` | FR-04 | Laith |
-
-Roles are Django groups: `requester`, `support_staff`, `coordinator`. `requests_app.services.is_staff_user()` treats the last two (and Django staff accounts) as staff.
