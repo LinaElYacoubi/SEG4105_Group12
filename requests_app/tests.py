@@ -133,6 +133,16 @@ class ViewTests(TestCase):
         self.alice_req.refresh_from_db()
         self.assertEqual(self.alice_req.status, "submitted")
 
+    def test_admin_flag_alone_does_not_grant_staff_role(self):
+        """is_staff only opens /admin/; roles come from the groups (NFR-04)."""
+        self.bob.is_staff = True
+        self.bob.save()
+        self.client.force_login(self.bob)
+        self.assertEqual(
+            self.client.get(reverse("requests:detail", args=[self.alice_req.reference])).status_code, 404
+        )
+        self.assertFalse(services.is_staff_user(self.bob))
+
     def test_coordinator_can_change_status_and_history_is_shown(self):
         self.client.force_login(self.coordinator)
         self.client.post(

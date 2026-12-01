@@ -13,9 +13,13 @@ STAFF_GROUPS = ("support_staff", "coordinator")
 
 
 def is_staff_user(user):
-    """True for support staff and coordinators (or Django staff accounts)."""
+    """True for support staff and coordinators (or superusers).
+
+    Roles come from the groups only; Django's ``is_staff`` flag just controls
+    access to /admin/ and does not make someone support staff.
+    """
     return user.is_authenticated and (
-        user.is_staff or user.groups.filter(name__in=STAFF_GROUPS).exists()
+        user.is_superuser or user.groups.filter(name__in=STAFF_GROUPS).exists()
     )
 
 
