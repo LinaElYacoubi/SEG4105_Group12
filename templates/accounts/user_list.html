@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Users</h1>
+<div class="card">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Change role</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.user.username }}{% if row.user == user %} <span class="badge text-bg-secondary">you</span>{% endif %}</td>
+        <td>{{ row.user.get_full_name|default:"-" }}</td>
+        <td>{{ row.user.email|default:"-" }}</td>
+        <td>{{ row.role_label }}{% if row.user.is_superuser %} <span class="badge text-bg-warning">superuser</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'accounts:change_role' row.user.pk %}" class="d-flex gap-2">{% csrf_token %}
+            <select name="role" class="form-select form-select-sm" aria-label="Role for {{ row.user.username }}">
+              {% for value, label in role_choices %}
+              <option value="{{ value }}"{% if value == row.role %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
