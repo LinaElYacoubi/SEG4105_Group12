@@ -1,0 +1,26 @@
+digraph G {
+ rankdir=TB; nodesep=0.25; ranksep=0.45;
+ node [shape=plaintext, fontname="Helvetica", fontsize=11];
+ edge [color="#555555", arrowsize=0.7];
+ A1 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>0</TD><TD><B>A1</B></TD><TD>4</TD></TR><TR><TD COLSPAN="3">Requirements gathering<BR/>and interviews<BR/>(4 d, Lina)</TD></TR><TR><TD>0</TD><TD>slack 0</TD><TD>4</TD></TR></TABLE>>];
+ A2 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>4</TD><TD><B>A2</B></TD><TD>7</TD></TR><TR><TD COLSPAN="3">Write and validate<BR/>requirements (FR/NFR)<BR/>(3 d, Laith)</TD></TR><TR><TD>4</TD><TD>slack 0</TD><TD>7</TD></TR></TABLE>>];
+ A3 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>7</TD><TD><B>A3</B></TD><TD>10</TD></TR><TR><TD COLSPAN="3">Scope statement and<BR/>project charter<BR/>(3 d, Lina)</TD></TR><TR><TD>7</TD><TD>slack 0</TD><TD>10</TD></TR></TABLE>>];
+ M1 [shape=box, style="rounded,filled", fillcolor="#e8f0fe", color="#c0392b", fontname="Helvetica-Bold", label="M1 Requirements and scope approved\nday 10"];
+ B1 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>10</TD><TD><B>B1</B></TD><TD>13</TD></TR><TR><TD COLSPAN="3">Architecture and<BR/>technology selection<BR/>(3 d, Gurjot)</TD></TR><TR><TD>10</TD><TD>slack 0</TD><TD>13</TD></TR></TABLE>>];
+ B2 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>13</TD><TD><B>B2</B></TD><TD>18</TD></TR><TR><TD COLSPAN="3">Database design (ERD and<BR/>data dictionary)<BR/>(5 d, Gurjot)</TD></TR><TR><TD>13</TD><TD>slack 0</TD><TD>18</TD></TR></TABLE>>];
+ B3 [label=<<TABLE BORDER="2" COLOR="#555555" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#ffffff"><TR><TD>10</TD><TD><B>B3</B></TD><TD>16</TD></TR><TR><TD COLSPAN="3">Interface mock-ups for<BR/>all roles<BR/>(6 d, Laith)</TD></TR><TR><TD>12</TD><TD>slack 2</TD><TD>18</TD></TR></TABLE>>];
+ B4 [label=<<TABLE BORDER="2" COLOR="#555555" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#ffffff"><TR><TD>13</TD><TD><B>B4</B></TD><TD>17</TD></TR><TR><TD COLSPAN="3">Booking and notification<BR/>design<BR/>(4 d, Abbaba)</TD></TR><TR><TD>14</TD><TD>slack 1</TD><TD>18</TD></TR></TABLE>>];
+ B5 [label=<<TABLE BORDER="2" COLOR="#c0392b" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#fdecea"><TR><TD>18</TD><TD><B>B5</B></TD><TD>20</TD></TR><TR><TD COLSPAN="3">Design review and<BR/>approval<BR/>(2 d, Lina)</TD></TR><TR><TD>18</TD><TD>slack 0</TD><TD>20</TD></TR></TABLE>>];
+ M2 [shape=box, style="rounded,filled", fillcolor="#e8f0fe", color="#c0392b", fontname="Helvetica-Bold", label="M2 System and interface designs approved\nday 20"];
+ A1 -> A2 [color="#c0392b", penwidth=2];
+ A2 -> A3 [color="#c0392b", penwidth=2];
+ A3 -> M1 [color="#c0392b", penwidth=2];
+ M1 -> B1 [color="#c0392b", penwidth=2];
+ B1 -> B2 [color="#c0392b", penwidth=2];
+ M1 -> B3 [];
+ B1 -> B4 [];
+ B2 -> B5 [color="#c0392b", penwidth=2];
+ B3 -> B5 [];
+ B4 -> B5 [];
+ B5 -> M2 [color="#c0392b", penwidth=2];
+}
