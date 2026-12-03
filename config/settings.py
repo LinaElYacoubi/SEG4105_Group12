@@ -17,16 +17,26 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# Security settings (NFR-03). Read from environment variables; the defaults
+# below are for local development only. In production set DJANGO_DEBUG=False,
+# a real DJANGO_SECRET_KEY and the real host names (see .env.example).
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-qbj(5v^q2#if!)miq8vze1v+gw2de20b%64mmow*_%o^@hz+5n'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+def env_list(name, default):
+    """Read a comma-separated environment variable as a list."""
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
-ALLOWED_HOSTS = []
+
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-qbj(5v^q2#if!)miq8vze1v+gw2de20b%64mmow*_%o^@hz+5n',
+)
+
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
+
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', 'http://localhost:8000,http://127.0.0.1:8000')
 
 
 # Application definition
@@ -38,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
     'requests_app',
 ]
 
@@ -63,6 +74,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'accounts.context_processors.user_role',
             ],
         },
     },
@@ -145,3 +157,24 @@ MAILERS = {
     },
 }
 
+
+# Authentication (FR-01)
+
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/requests/'
+LOGOUT_REDIRECT_URL = '/accounts/login/'
+
+# Sessions expire 8 hours after login (NFR-03).
+SESSION_COOKIE_AGE = 8 * 60 * 60
+
+
+# HTTPS (NFR-03). Only enforced outside development, because the local
+# runserver speaks plain HTTP.
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 30 * 24 * 60 * 60  # 30 days
+    # The app runs behind a reverse proxy that terminates HTTPS and sets this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
