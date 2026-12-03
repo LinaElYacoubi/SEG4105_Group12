@@ -9,4 +9,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('requests/', include('requests_app.urls')),
+    path('booking/', include('booking.urls')),
 ]
