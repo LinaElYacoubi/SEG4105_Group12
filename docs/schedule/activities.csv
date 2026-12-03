@@ -1,0 +1,41 @@
+id,name,owner,optimistic,most_likely,pessimistic,effort_hours,predecessors
+A1,Requirements gathering and interviews,Lina,3,4,6,16,
+A2,Write and validate requirements (FR/NFR),Laith,2,3,5,13,A1
+A3,Scope statement and project charter,Lina,2,3,4,11,A2
+B1,Architecture and technology selection,Gurjot,2,3,4,9,M1
+B2,Database design (ERD and data dictionary),Gurjot,4,5,7,16,B1
+B3,Interface mock-ups for all roles,Laith,4,6,8,16,M1
+B4,Booking and notification design,Abbaba,3,4,6,11,B1
+B5,Design review and approval,Lina,1,2,4,6,B2;B3;B4
+C1,Repository Docker CI and database setup,Lina,1,2,4,8,M2
+C2,Accounts roles and access control,Lina,5,6,9,20,C1
+C3,Core models and migrations,Gurjot,2,3,5,9,C1
+C4,Request submission and unique IDs,Gurjot,3,4,6,14,C3
+C5,Status tracking and history,Gurjot,2,3,5,11,C4
+D1,Slots and booking with double-booking prevention,Abbaba,4,5,8,17,C3
+D2,Rescheduling and cancellation,Abbaba,2,3,4,9,D1
+D3,Confirmation and reminder e-mails,Abbaba,3,4,7,13,D1
+D4,Booking unit integration and concurrency tests,Abbaba,2,3,5,9,D2;D3
+E1,Staff assignment,Laith,3,4,6,13,C2;C4
+E2,Consultation outcomes and follow-ups,Laith,2,3,5,13,E1;D1
+E3,Coordinator dashboard,Laith,3,4,7,12,E1;C5
+F1,Module integration and integration tests,Gurjot,2,3,6,11,D4;E2;E3;C2;C5
+G1,System testing,Gurjot,3,4,6,12,M3
+G2,Static code analysis and fixes,Abbaba,1,2,3,6,M3
+G3,Load test with 50 users and tuning,Abbaba,2,3,5,9,M3
+G4,Browser testing (Chrome Edge Firefox),Laith,1,2,3,6,M3
+G5,Bug fixing,Gurjot,2,4,7,12,G1;G2;G3;G4
+G6,Regression test and test report,Abbaba,1,2,3,6,G5
+H1,UAT preparation (accounts data scripts),Laith,1,2,3,6,G1
+H2,UAT sessions with coordinator and pilot users,Lina,3,4,5,11,M4;H1
+H3,Fix UAT findings and obtain sign-off,Gurjot,1,1,3,5,H2
+I0,Prepare pilot environment and HTTPS,Lina,2,3,5,8,M3
+I1,Deploy pilot and smoke test,Lina,1,1,2,6,M5;I0
+J1,User guide administrator guide and handover documents,Laith,4,5,7,16,G5
+K1,Handover session and project closure,Lina,1,2,3,8,I1;J1
+M1,Requirements and scope approved,-,0,0,0,0,A3
+M2,System and interface designs approved,-,0,0,0,0,B5
+M3,Core functionality completed,-,0,0,0,0,F1
+M4,System testing completed,-,0,0,0,0,G6
+M5,User acceptance testing approved,-,0,0,0,0,H3
+M6,Pilot deployment and handover completed,-,0,0,0,0,K1
