@@ -2,20 +2,24 @@
 {% block title %}New request{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-7">
-    <h1 class="h3 mb-3">Submit a support request</h1>
+  <div class="col-lg-7">
+    <a href="{% url 'requests:list' %}" class="ut-back"><i class="bi bi-arrow-left me-1"></i>Back to requests</a>
+    <h1 class="h3 mt-2 mb-1 ut-page-title">Submit a support request</h1>
+    <p class="ut-subtitle mb-4">Describe the problem and the support team will pick it up.</p>
     <div class="card">
-      <div class="card-body">
+      <div class="card-body p-4">
         <form method="post" novalidate>{% csrf_token %}
           {% for field in form %}
           <div class="mb-3">
             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
-            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
           </div>
           {% endfor %}
-          <button class="btn btn-primary" type="submit">Submit request</button>
-          <a class="btn btn-link" href="{% url 'requests:list' %}">Cancel</a>
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Submit request</button>
+            <a class="btn btn-light" href="{% url 'requests:list' %}">Cancel</a>
+          </div>
         </form>
       </div>
     </div>

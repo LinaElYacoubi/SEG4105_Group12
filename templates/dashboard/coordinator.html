@@ -1,26 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Coordinator dashboard{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Coordinator dashboard</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-0 ut-page-title">Coordinator dashboard</h1>
+    <div class="ut-subtitle">{{ total }} request{{ total|pluralize }} in total · {{ unassigned|length }} waiting for someone</div>
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'requests:list' %}"><i class="bi bi-list-ul me-1"></i>All requests</a>
+</div>
 
 <div class="row g-3 mb-4">
   {% for s in by_status %}
   <div class="col-6 col-md">
-    <a class="card text-decoration-none h-100" href="{% url 'requests:list' %}?status={{ s.value }}">
+    <a class="card ut-stat h-100" href="{% url 'requests:list' %}?status={{ s.value }}">
       <div class="card-body">
-        <div class="text-muted small">{{ s.label }}</div>
-        <div class="fs-3 fw-semibold text-body">{{ s.count }}</div>
+        <div class="ut-stat-label"><span class="ut-stat-dot status-{{ s.value }}"></span>{{ s.label }}</div>
+        <div class="ut-stat-value">{{ s.count }}</div>
       </div>
     </a>
   </div>
   {% endfor %}
 </div>
 
-<div class="row g-3">
+<div class="row g-4">
   <div class="col-lg-8">
-    <div class="card mb-3">
-      <div class="card-header d-flex justify-content-between">
-        <span>Unassigned queue</span><span class="badge text-bg-warning">{{ unassigned|length }}</span>
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-hourglass-split me-2 text-secondary"></i>Unassigned queue</span><span class="badge status-in_progress">{{ unassigned|length }}</span>
       </div>
       <div class="table-responsive">
       <table class="table mb-0 align-middle">
@@ -29,9 +35,9 @@
           {% for req in unassigned %}
           <tr>
             <td><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a></td>
-            <td>{{ req.title }}</td>
+            <td class="fw-medium">{{ req.title }}</td>
             <td>{{ req.requester.get_username }}</td>
-            <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-secondary text-nowrap">{{ req.created_at|date:"Y-m-d H:i" }}</td>
             <td>
               <form method="post" action="{% url 'dashboard:assign' req.reference %}" class="d-flex gap-2">{% csrf_token %}
                 <input type="hidden" name="next" value="dashboard">
@@ -44,56 +50,56 @@
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="5" class="text-center text-muted py-3">Every open request has someone on it.</td></tr>
+          <tr><td colspan="5" class="ut-empty"><i class="bi bi-check2-circle"></i>Every open request has someone on it.</td></tr>
           {% endfor %}
         </tbody>
       </table>
       </div>
     </div>
 
-    <div class="card mb-3">
-      <div class="card-header">Upcoming consultations</div>
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-calendar-event me-2 text-secondary"></i>Upcoming consultations</div>
       <ul class="list-group list-group-flush">
         {% for a in upcoming %}
         <li class="list-group-item d-flex justify-content-between">
-          <span>{{ a.requester.get_username }} with {{ a.slot.staff.get_username }}</span>
+          <span><strong>{{ a.requester.get_username }}</strong> with {{ a.slot.staff.get_username }}</span>
           <small class="text-muted">{{ a.slot.starts_at|date:"Y-m-d H:i" }}</small>
         </li>
         {% empty %}
-        <li class="list-group-item text-muted">No consultations booked.</li>
+        <li class="list-group-item ut-empty"><i class="bi bi-calendar"></i>No consultations booked.</li>
         {% endfor %}
       </ul>
     </div>
   </div>
 
   <div class="col-lg-4">
-    <div class="card mb-3">
-      <div class="card-header">Open requests per staff member</div>
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-people me-2 text-secondary"></i>Open requests per staff member</div>
       <ul class="list-group list-group-flush">
         {% for w in workload %}
-        <li class="list-group-item d-flex justify-content-between">
-          <span>{{ w.get_full_name|default:w.get_username }}</span>
-          <span class="badge {% if w.open_count %}text-bg-primary{% else %}text-bg-light{% endif %}">{{ w.open_count }}</span>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="d-flex align-items-center gap-2"><span class="ut-avatar" style="width:28px;height:28px;font-size:.75rem">{{ w.get_username|slice:":1" }}</span>{{ w.get_full_name|default:w.get_username }}</span>
+          <span class="badge {% if w.open_count %}status-submitted{% else %}status-closed{% endif %}">{{ w.open_count }}</span>
         </li>
         {% empty %}
-        <li class="list-group-item text-muted">No support staff yet. Give someone the role on the Users page.</li>
+        <li class="list-group-item ut-empty"><i class="bi bi-person-x"></i>No support staff yet. Give someone the role on the Users page.</li>
         {% endfor %}
       </ul>
     </div>
 
     <div class="card">
-      <div class="card-header">Follow-ups due</div>
+      <div class="card-header"><i class="bi bi-flag me-2 text-secondary"></i>Follow-ups due</div>
       <ul class="list-group list-group-flush">
         {% for o in follow_ups %}
         <li class="list-group-item">
           <div class="d-flex justify-content-between">
             <strong>{{ o.appointment.requester.get_username }}</strong>
-            <small class="{% if o.follow_up_date < today %}text-danger{% else %}text-muted{% endif %}">{{ o.follow_up_date|date:"Y-m-d" }}</small>
+            <small class="{% if o.follow_up_date < today %}text-danger fw-semibold{% else %}text-muted{% endif %}">{{ o.follow_up_date|date:"Y-m-d" }}</small>
           </div>
           <small class="text-muted">by {{ o.appointment.slot.staff.get_username }}{% if o.notes %} · {{ o.notes|truncatechars:60 }}{% endif %}</small>
         </li>
         {% empty %}
-        <li class="list-group-item text-muted">No follow-ups pending.</li>
+        <li class="list-group-item ut-empty"><i class="bi bi-flag"></i>No follow-ups pending.</li>
         {% endfor %}
       </ul>
     </div>

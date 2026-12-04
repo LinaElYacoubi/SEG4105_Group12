@@ -1,37 +1,40 @@
 {% extends "base.html" %}
 {% block title %}{{ req.reference }}{% endblock %}
 {% block content %}
-<a href="{% url 'requests:list' %}" class="text-decoration-none">&larr; Back to requests</a>
-<div class="d-flex justify-content-between align-items-center my-3">
-  <h1 class="h3 mb-0"><code>{{ req.reference }}</code> {{ req.title }}</h1>
-  <span class="badge fs-6 {% if req.is_open %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ req.get_status_display }}</span>
+<a href="{% url 'requests:list' %}" class="ut-back"><i class="bi bi-arrow-left me-1"></i>Back to requests</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-4">
+  <div>
+    <div class="mb-1"><code>{{ req.reference }}</code></div>
+    <h1 class="h3 mb-0 ut-page-title">{{ req.title }}</h1>
+  </div>
+  <span class="badge fs-6 status-{{ req.status }}">{{ req.get_status_display }}</span>
 </div>
 
-<div class="row g-3">
-  <div class="col-md-7">
-    <div class="card mb-3">
-      <div class="card-header">Details</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-card-text me-2 text-secondary"></i>Details</div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4">Requester</dt><dd class="col-sm-8">{{ req.requester.get_username }}</dd>
-          <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ req.get_category_display }}</dd>
-          <dt class="col-sm-4">Assigned to</dt><dd class="col-sm-8">{{ req.assigned_to.get_username|default:"Not assigned" }}</dd>
-          <dt class="col-sm-4">Created</dt><dd class="col-sm-8">{{ req.created_at|date:"Y-m-d H:i" }}</dd>
-          <dt class="col-sm-4">Last updated</dt><dd class="col-sm-8">{{ req.updated_at|date:"Y-m-d H:i" }}</dd>
+          <dt class="col-sm-4 text-secondary fw-medium">Requester</dt><dd class="col-sm-8">{{ req.requester.get_username }}</dd>
+          <dt class="col-sm-4 text-secondary fw-medium">Category</dt><dd class="col-sm-8">{{ req.get_category_display }}</dd>
+          <dt class="col-sm-4 text-secondary fw-medium">Assigned to</dt><dd class="col-sm-8">{{ req.assigned_to.get_username|default:"Not assigned" }}</dd>
+          <dt class="col-sm-4 text-secondary fw-medium">Created</dt><dd class="col-sm-8">{{ req.created_at|date:"Y-m-d H:i" }}</dd>
+          <dt class="col-sm-4 text-secondary fw-medium">Last updated</dt><dd class="col-sm-8 mb-0">{{ req.updated_at|date:"Y-m-d H:i" }}</dd>
         </dl>
-        <hr>
+        <hr class="my-3">
         <p class="mb-0" style="white-space: pre-line">{{ req.description }}</p>
       </div>
     </div>
 
     {% if assign_form %}
-    <div class="card mb-3">
-      <div class="card-header">{% if req.assigned_to %}Reassign{% else %}Assign to staff{% endif %}</div>
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-person-check me-2 text-secondary"></i>{% if req.assigned_to %}Reassign{% else %}Assign to staff{% endif %}</div>
       <div class="card-body">
         <form method="post" action="{% url 'dashboard:assign' req.reference %}" class="row g-2">{% csrf_token %}
           <div class="col-md-4">{{ assign_form.staff }}</div>
-          <div class="col-md-6">{{ assign_form.note }}</div>
-          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Assign</button></div>
+          <div class="col-md-5">{{ assign_form.note }}</div>
+          <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Assign</button></div>
         </form>
       </div>
     </div>
@@ -39,42 +42,42 @@
 
     {% if status_form %}
     <div class="card">
-      <div class="card-header">Change status</div>
+      <div class="card-header"><i class="bi bi-arrow-repeat me-2 text-secondary"></i>Change status</div>
       <div class="card-body">
         <form method="post" action="{% url 'requests:change_status' req.reference %}" class="row g-2">{% csrf_token %}
           <div class="col-md-4">{{ status_form.status }}</div>
-          <div class="col-md-6">{{ status_form.note }}</div>
-          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Update</button></div>
+          <div class="col-md-5">{{ status_form.note }}</div>
+          <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Update</button></div>
         </form>
       </div>
     </div>
     {% endif %}
   </div>
 
-  <div class="col-md-5">
+  <div class="col-lg-5">
     {% if outcomes %}
-    <div class="card mb-3">
-      <div class="card-header">Consultation outcomes</div>
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-clipboard-check me-2 text-secondary"></i>Consultation outcomes</div>
       <ul class="list-group list-group-flush">
         {% for o in outcomes %}
         <li class="list-group-item">
           <strong>{{ o.get_result_display }}</strong>
           <small class="text-muted">· {{ o.appointment.slot.starts_at|date:"Y-m-d" }} with {{ o.appointment.slot.staff.get_username }}</small>
-          {% if o.notes %}<div class="small">{{ o.notes }}</div>{% endif %}
-          {% if o.follow_up_pending %}<div class="small text-warning-emphasis">Follow-up planned {{ o.follow_up_date|date:"Y-m-d" }}</div>{% endif %}
+          {% if o.notes %}<div class="small mt-1">{{ o.notes }}</div>{% endif %}
+          {% if o.follow_up_pending %}<div class="small text-warning-emphasis mt-1"><i class="bi bi-calendar-check me-1"></i>Follow-up planned {{ o.follow_up_date|date:"Y-m-d" }}</div>{% endif %}
         </li>
         {% endfor %}
       </ul>
     </div>
     {% endif %}
     <div class="card">
-      <div class="card-header">Status history</div>
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-secondary"></i>Status history</div>
       <ul class="list-group list-group-flush">
         {% for h in history %}
         <li class="list-group-item">
-          <div class="d-flex justify-content-between">
+          <div class="d-flex justify-content-between gap-2">
             <strong>{% if h.from_status %}{{ h.from_status }} &rarr; {% endif %}{{ h.get_to_status_display }}</strong>
-            <small class="text-muted">{{ h.changed_at|date:"Y-m-d H:i" }}</small>
+            <small class="text-muted text-nowrap">{{ h.changed_at|date:"Y-m-d H:i" }}</small>
           </div>
           <small class="text-muted">by {{ h.changed_by.get_username }}{% if h.note %} · {{ h.note }}{% endif %}</small>
         </li>

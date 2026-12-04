@@ -1,23 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Requests{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">{% if is_staff_user %}All support requests{% else %}My support requests{% endif %}</h1>
-  <a class="btn btn-primary" href="{% url 'requests:create' %}">New request</a>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-0 ut-page-title">{% if is_staff_user %}All support requests{% else %}My support requests{% endif %}</h1>
+    <div class="ut-subtitle">{% if is_staff_user %}Every request submitted to the support team.{% else %}Track the progress of the help you asked for.{% endif %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="get">
+      <select class="form-select" name="status" onchange="this.form.submit()" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a class="btn btn-primary text-nowrap" href="{% url 'requests:create' %}"><i class="bi bi-plus-lg me-1"></i>New request</a>
+  </div>
 </div>
 
-<form method="get" class="row g-2 mb-3">
-  <div class="col-auto">
-    <select class="form-select" name="status" onchange="this.form.submit()">
-      <option value="">All statuses</option>
-      {% for value, label in statuses %}
-      <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-</form>
-
 <div class="card">
+  <div class="table-responsive">
   <table class="table table-hover mb-0">
     <thead class="table-light">
       <tr>
@@ -29,17 +32,18 @@
       {% for req in requests %}
       <tr>
         <td><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a></td>
-        <td>{{ req.title }}</td>
-        <td>{{ req.get_category_display }}</td>
+        <td class="fw-medium">{{ req.title }}</td>
+        <td class="text-secondary">{{ req.get_category_display }}</td>
         {% if is_staff_user %}<td>{{ req.requester.get_username }}</td>{% endif %}
-        <td><span class="badge {% if req.is_open %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ req.get_status_display }}</span></td>
-        <td>{{ req.assigned_to.get_username|default:"—" }}</td>
-        <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+        <td><span class="badge status-{{ req.status }}">{{ req.get_status_display }}</span></td>
+        <td>{% if req.assigned_to %}{{ req.assigned_to.get_username }}{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+        <td class="text-secondary text-nowrap">{{ req.created_at|date:"Y-m-d H:i" }}</td>
       </tr>
       {% empty %}
-      <tr><td colspan="7" class="text-center text-muted py-4">No requests yet.</td></tr>
+      <tr><td colspan="7" class="ut-empty"><i class="bi bi-inbox"></i>No requests yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}

@@ -6,45 +6,173 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Technology Support{% endblock %} | UTech Support</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --ut-primary: #4338ca;
+      --ut-primary-hover: #3730a3;
+      --ut-primary-soft: #eef2ff;
+      --ut-ink: #0f172a;
+      --ut-muted: #64748b;
+      --ut-line: #e2e8f0;
+      --ut-bg: #f6f7fb;
+      --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --bs-body-color: var(--ut-ink);
+      --bs-body-bg: var(--ut-bg);
+      --bs-link-color: var(--ut-primary);
+      --bs-link-color-rgb: 67, 56, 202;
+      --bs-link-hover-color: var(--ut-primary-hover);
+      --bs-border-color: var(--ut-line);
+      --bs-secondary-color: var(--ut-muted);
+    }
+    body { background: var(--ut-bg); min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+
+    /* Navigation */
+    .ut-nav { background: #fff; border-bottom: 1px solid var(--ut-line); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+    .ut-nav .navbar-brand { font-weight: 700; color: var(--ut-ink); display: flex; align-items: center; gap: .5rem; }
+    .ut-logo { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff;
+               background: linear-gradient(135deg, #6366f1, #4338ca); font-size: 1rem; }
+    .ut-nav .nav-link { color: var(--ut-muted); font-weight: 500; border-radius: 8px; padding: .45rem .65rem !important;
+                        display: flex; align-items: center; white-space: nowrap; font-size: .93rem; }
+    .ut-nav .navbar-nav { flex-wrap: wrap; }
+    .ut-nav .btn { white-space: nowrap; }
+    .ut-nav .nav-link:hover { color: var(--ut-ink); background: #f1f5f9; }
+    .ut-nav .nav-link.active { color: var(--ut-primary); background: var(--ut-primary-soft); }
+    .ut-nav .nav-link i { margin-right: .35rem; }
+    .ut-user { display: flex; align-items: center; gap: .6rem; color: var(--ut-ink); font-weight: 500; }
+    .ut-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ut-primary-soft); color: var(--ut-primary);
+                 display: grid; place-items: center; font-weight: 700; text-transform: uppercase; font-size: .85rem; }
+    .ut-role { font-size: .7rem; font-weight: 600; padding: .2rem .5rem; border-radius: 999px; background: #f1f5f9; color: var(--ut-muted); }
+
+    /* Buttons */
+    .btn { border-radius: 9px; font-weight: 500; }
+    .btn-primary { --bs-btn-bg: var(--ut-primary); --bs-btn-border-color: var(--ut-primary);
+                   --bs-btn-hover-bg: var(--ut-primary-hover); --bs-btn-hover-border-color: var(--ut-primary-hover);
+                   --bs-btn-active-bg: var(--ut-primary-hover); --bs-btn-active-border-color: var(--ut-primary-hover);
+                   --bs-btn-disabled-bg: var(--ut-primary); --bs-btn-disabled-border-color: var(--ut-primary); }
+    .btn-outline-primary { --bs-btn-color: var(--ut-primary); --bs-btn-border-color: #c7d2fe;
+                           --bs-btn-hover-bg: var(--ut-primary); --bs-btn-hover-border-color: var(--ut-primary); }
+
+    /* Cards and tables */
+    .card { border: 1px solid var(--ut-line); border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); overflow: hidden; }
+    .card-header { background: #fff; border-bottom: 1px solid var(--ut-line); font-weight: 600; padding: .9rem 1.1rem; }
+    .card .list-group-item { border-color: var(--ut-line); padding: .8rem 1.1rem; }
+    .table { margin-bottom: 0; --bs-table-hover-bg: #f8fafc; }
+    .table > thead th, .table > thead.table-light th { background: #f8fafc; color: var(--ut-muted); font-size: .72rem;
+               font-weight: 600; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--ut-line); padding: .75rem 1rem; }
+    .table > tbody td { padding: .8rem 1rem; border-color: #f1f5f9; vertical-align: middle; }
+    .table > tbody tr:last-child td { border-bottom: 0; }
+    .table > thead th { white-space: nowrap; }
+    a:has(> code) { text-decoration: none; }
+    code { white-space: nowrap; color: var(--ut-primary); background: var(--ut-primary-soft); padding: .1rem .4rem; border-radius: 6px; font-size: .82em; }
+
+    /* Forms */
+    .form-control, .form-select { border-radius: 9px; border-color: #cbd5e1; }
+    .form-control:focus, .form-select:focus { border-color: #818cf8; box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .18); }
+    .form-label { font-weight: 500; font-size: .9rem; }
+
+    /* Page header */
+    .ut-page-title { font-weight: 700; letter-spacing: -.01em; }
+    .ut-subtitle { color: var(--ut-muted); margin-top: .15rem; }
+    .ut-back { color: var(--ut-muted); text-decoration: none; font-size: .9rem; }
+    .ut-back:hover { color: var(--ut-primary); }
+
+    /* Status badges */
+    .badge { font-weight: 600; border-radius: 999px; padding: .38em .75em; }
+    .status-submitted { background: #e0e7ff; color: #3730a3; }
+    .status-assigned { background: #e0f2fe; color: #075985; }
+    .status-in_progress { background: #fef3c7; color: #92400e; }
+    .status-resolved { background: #dcfce7; color: #166534; }
+    .status-closed { background: #e2e8f0; color: #334155; }
+    .status-booked { background: #dcfce7; color: #166534; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+    /* Stat tiles */
+    .ut-stat { display: block; text-decoration: none; transition: transform .12s ease, box-shadow .12s ease; }
+    .ut-stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, .08); }
+    .ut-stat .card-body { padding: 1rem 1.1rem; }
+    .ut-stat-label { color: var(--ut-muted); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .ut-stat-value { font-size: 1.9rem; font-weight: 700; color: var(--ut-ink); line-height: 1.2; }
+    .ut-stat-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: .4rem; }
+    .ut-stat-dot.status-submitted { background: #6366f1; }
+    .ut-stat-dot.status-assigned { background: #0ea5e9; }
+    .ut-stat-dot.status-in_progress { background: #f59e0b; }
+    .ut-stat-dot.status-resolved { background: #22c55e; }
+    .ut-stat-dot.status-closed { background: #94a3b8; }
+
+    /* Empty states and alerts */
+    .ut-empty { color: var(--ut-muted); text-align: center; padding: 1.75rem 1rem !important; }
+    .ut-empty i { display: block; font-size: 1.6rem; margin-bottom: .35rem; color: #cbd5e1; }
+    .alert { border-radius: 12px; border: 0; display: flex; align-items: center; gap: .6rem; }
+    .alert-success { background: #dcfce7; color: #166534; }
+    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .alert-info { background: var(--ut-primary-soft); color: #3730a3; }
+    .alert-warning { background: #fef3c7; color: #92400e; }
+
+    /* Sub navigation (booking pages) */
+    .ut-tabs { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .ut-tabs a { padding: .45rem .9rem; border-radius: 999px; text-decoration: none; color: var(--ut-muted); font-weight: 500;
+                 background: #fff; border: 1px solid var(--ut-line); }
+    .ut-tabs a:hover { color: var(--ut-ink); }
+    .ut-tabs a.active { background: var(--ut-primary); color: #fff; border-color: var(--ut-primary); }
+
+    /* Auth pages */
+    .ut-auth { max-width: 440px; margin: 2rem auto; }
+    .ut-auth .card-body { padding: 2rem; }
+    .ut-auth-icon { width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 1rem; display: grid; place-items: center;
+                    color: #fff; font-size: 1.4rem; background: linear-gradient(135deg, #6366f1, #4338ca); }
+
+    footer { color: var(--ut-muted); font-size: .82rem; }
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<body>
+{% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+<nav class="navbar navbar-expand-lg ut-nav mb-4 py-2">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'requests:list' %}">UTech Support</a>
+    <a class="navbar-brand" href="{% url 'requests:list' %}"><span class="ut-logo"><i class="bi bi-life-preserver"></i></span>UTech Support</a>
     <div class="collapse navbar-collapse show">
-      <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto gap-1">
         {% if user.is_authenticated %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'requests:list' %}">Requests</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'requests:create' %}">New request</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'booking:slot_list' %}">Consultations</a></li>
+        <li class="nav-item"><a class="nav-link{% if namespace == 'requests' and url_name != 'create' %} active{% endif %}" href="{% url 'requests:list' %}"><i class="bi bi-inbox"></i>Requests</a></li>
+        <li class="nav-item"><a class="nav-link{% if namespace == 'requests' and url_name == 'create' %} active{% endif %}" href="{% url 'requests:create' %}"><i class="bi bi-plus-circle"></i>New request</a></li>
+        <li class="nav-item"><a class="nav-link{% if namespace == 'booking' %} active{% endif %}" href="{% url 'booking:slot_list' %}"><i class="bi bi-calendar-event"></i>Consultations</a></li>
         {% if user_role == "support_staff" or is_coordinator %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:my_work' %}">My work</a></li>
+        <li class="nav-item"><a class="nav-link{% if url_name == 'my_work' or url_name == 'outcome' %} active{% endif %}" href="{% url 'dashboard:my_work' %}"><i class="bi bi-briefcase"></i>My work</a></li>
         {% endif %}
         {% if is_coordinator %}
-        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:coordinator' %}">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:users' %}">Users</a></li>
+        <li class="nav-item"><a class="nav-link{% if url_name == 'coordinator' %} active{% endif %}" href="{% url 'dashboard:coordinator' %}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link{% if namespace == 'accounts' %} active{% endif %}" href="{% url 'accounts:users' %}"><i class="bi bi-people"></i>Users</a></li>
         {% endif %}
         {% endif %}
       </ul>
       {% if user.is_authenticated %}
-      <span class="navbar-text me-3">
-        {{ user.get_username }}{% if user_role_label %} <span class="badge text-bg-secondary">{{ user_role_label }}</span>{% endif %}
-      </span>
+      <div class="ut-user me-3">
+        <span class="ut-avatar" title="{{ user.get_username }}{% if user_role_label %} · {{ user_role_label }}{% endif %}">{{ user.get_username|slice:":1" }}</span>
+        <span class="d-none d-xxl-inline">{{ user.get_username }}</span>
+        {% if user_role_label %}<span class="ut-role d-none d-xxl-inline">{{ user_role_label }}</span>{% endif %}
+      </div>
       <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">{% csrf_token %}
-        <button class="btn btn-sm btn-outline-light" type="submit">Log out</button>
+        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Log out</button>
       </form>
       {% else %}
-      <a class="btn btn-sm btn-outline-light me-2" href="{% url 'accounts:login' %}">Log in</a>
-      <a class="btn btn-sm btn-light" href="{% url 'accounts:signup' %}">Sign up</a>
+      <a class="btn btn-sm btn-outline-secondary me-2" href="{% url 'accounts:login' %}">Log in</a>
+      <a class="btn btn-sm btn-primary" href="{% url 'accounts:signup' %}">Sign up</a>
       {% endif %}
     </div>
   </div>
 </nav>
-<main class="container">
+{% endwith %}
+<main class="container pb-5">
   {% for message in messages %}
-  <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} msg {{ message.tags }}" role="alert">
+    <i class="bi {% if message.tags == 'error' %}bi-exclamation-circle{% elif message.tags == 'success' %}bi-check-circle{% else %}bi-info-circle{% endif %}"></i><span>{{ message }}</span>
+  </div>
   {% endfor %}
+  {% block subnav %}{% endblock %}
   {% block content %}{% endblock %}
 </main>
+<footer class="container pb-4 text-center">University Technology Consultation &amp; Request Tracking · SEG4105 Group 12</footer>
 </body>
 </html>

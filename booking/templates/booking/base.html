@@ -1,43 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Appointments{% endblock %}</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #1d2330; }
-    header { background: #1f3a5f; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-    header a { color: #fff; text-decoration: none; }
-    header form { margin-left: auto; }
-    @media (max-width: 520px) { header form { margin-left: 0; } }
-    main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
-    .table-wrap { overflow-x: auto; }
-    td form { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { padding: 8px 12px; border-bottom: 1px solid #e3e6ea; text-align: left; }
-    button { background: #1f3a5f; color: #fff; border: 0; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
-    button.danger { background: #a12626; }
-    .msg { padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
-    .msg.success { background: #d9f2e0; }
-    .msg.error { background: #f8d7da; }
-    label { display: block; margin: 8px 0 4px; }
-    input, select { padding: 6px; }
-  </style>
-</head>
-<body>
-  <header>
-    <strong>Appointments</strong>
-    {% if user.is_authenticated %}
-      <a href="{% url 'booking:slot_list' %}">Available slots</a>
-      <a href="{% url 'booking:my_appointments' %}">My appointments</a>
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out ({{ user.username }})</button></form>
-    {% endif %}
-  </header>
-  <main>
-    {% for message in messages %}
-      <div class="msg {{ message.tags }}" role="status">{{ message }}</div>
-    {% endfor %}
-    {% block content %}{% endblock %}
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block subnav %}
+{% with url_name=request.resolver_match.url_name %}
+<nav class="ut-tabs" aria-label="Appointments">
+  <a href="{% url 'booking:slot_list' %}" class="{% if url_name == 'slot_list' %}active{% endif %}"><i class="bi bi-calendar-plus me-1"></i>Available slots</a>
+  <a href="{% url 'booking:my_appointments' %}" class="{% if url_name == 'my_appointments' %}active{% endif %}"><i class="bi bi-calendar-check me-1"></i>My appointments</a>
+</nav>
+{% endwith %}
+{% endblock %}
