@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Coordinator dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Coordinator dashboard</h1>
+
+<div class="row g-3 mb-4">
+  {% for s in by_status %}
+  <div class="col-6 col-md">
+    <a class="card text-decoration-none h-100" href="{% url 'requests:list' %}?status={{ s.value }}">
+      <div class="card-body">
+        <div class="text-muted small">{{ s.label }}</div>
+        <div class="fs-3 fw-semibold text-body">{{ s.count }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between">
+        <span>Unassigned queue</span><span class="badge text-bg-warning">{{ unassigned|length }}</span>
+      </div>
+      <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead class="table-light"><tr><th>ID</th><th>Title</th><th>Requester</th><th>Waiting since</th><th>Assign to</th></tr></thead>
+        <tbody>
+          {% for req in unassigned %}
+          <tr>
+            <td><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a></td>
+            <td>{{ req.title }}</td>
+            <td>{{ req.requester.get_username }}</td>
+            <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              <form method="post" action="{% url 'dashboard:assign' req.reference %}" class="d-flex gap-2">{% csrf_token %}
+                <input type="hidden" name="next" value="dashboard">
+                <select name="staff" class="form-select form-select-sm" required aria-label="Staff member">
+                  <option value="">Choose…</option>
+                  {% for w in workload %}<option value="{{ w.pk }}">{{ w.get_username }} ({{ w.open_count }} open)</option>{% endfor %}
+                </select>
+                <button class="btn btn-sm btn-primary" type="submit">Assign</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">Every open request has someone on it.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">Upcoming consultations</div>
+      <ul class="list-group list-group-flush">
+        {% for a in upcoming %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ a.requester.get_username }} with {{ a.slot.staff.get_username }}</span>
+          <small class="text-muted">{{ a.slot.starts_at|date:"Y-m-d H:i" }}</small>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No consultations booked.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Open requests per staff member</div>
+      <ul class="list-group list-group-flush">
+        {% for w in workload %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ w.get_full_name|default:w.get_username }}</span>
+          <span class="badge {% if w.open_count %}text-bg-primary{% else %}text-bg-light{% endif %}">{{ w.open_count }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No support staff yet. Give someone the role on the Users page.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Follow-ups due</div>
+      <ul class="list-group list-group-flush">
+        {% for o in follow_ups %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong>{{ o.appointment.requester.get_username }}</strong>
+            <small class="{% if o.follow_up_date < today %}text-danger{% else %}text-muted{% endif %}">{{ o.follow_up_date|date:"Y-m-d" }}</small>
+          </div>
+          <small class="text-muted">by {{ o.appointment.slot.staff.get_username }}{% if o.notes %} · {{ o.notes|truncatechars:60 }}{% endif %}</small>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No follow-ups pending.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

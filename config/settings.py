@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'accounts',
     'requests_app',
     'booking',
+    'dashboard',
 ]
 
 MIDDLEWARE = [

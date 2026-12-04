@@ -4,6 +4,10 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.roles import COORDINATOR, has_role
+from dashboard.forms import AssignForm
+from dashboard.services import can_change_status
+
 from . import services
 from .forms import StatusChangeForm, SupportRequestForm
 from .models import SupportRequest
@@ -54,7 +58,10 @@ def request_create(request):
 def request_detail(request, reference):
     req = get_object_or_404(_visible_requests(request.user), reference=reference)
     is_staff_user = services.is_staff_user(request.user)
-    status_form = StatusChangeForm(initial={"status": req.status}) if is_staff_user else None
+    can_update = can_change_status(request.user, req)
+    status_form = StatusChangeForm(initial={"status": req.status}) if can_update else None
+    can_assign = has_role(request.user, COORDINATOR) and req.is_open
+    assign_form = AssignForm(initial={"staff": req.assigned_to_id}) if can_assign else None
     return render(
         request,
         "requests_app/request_detail.html",
@@ -63,6 +70,8 @@ def request_detail(request, reference):
             "history": req.history.select_related("changed_by"),
             "status_form": status_form,
             "is_staff_user": is_staff_user,
+            "assign_form": assign_form,
+            "outcomes": req.consultation_outcomes.select_related("appointment__slot__staff"),
         },
     )
 
@@ -70,9 +79,9 @@ def request_detail(request, reference):
 @login_required
 @require_POST
 def request_change_status(request, reference):
-    if not services.is_staff_user(request.user):
-        raise PermissionDenied
     req = get_object_or_404(SupportRequest, reference=reference)
+    if not can_change_status(request.user, req):
+        raise PermissionDenied
     form = StatusChangeForm(request.POST)
     if form.is_valid():
         services.change_status(

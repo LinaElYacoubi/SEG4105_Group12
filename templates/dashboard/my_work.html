@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}My work{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My work</h1>
+
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between">
+    <span>Requests assigned to me</span><span class="badge text-bg-primary">{{ open_requests|length }} open</span>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>ID</th><th>Title</th><th>Requester</th><th>Status</th><th>Updated</th></tr></thead>
+    <tbody>
+      {% for req in open_requests %}
+      <tr>
+        <td><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a></td>
+        <td>{{ req.title }}</td>
+        <td>{{ req.requester.get_username }}</td>
+        <td><span class="badge text-bg-warning">{{ req.get_status_display }}</span></td>
+        <td>{{ req.updated_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-muted py-3">Nothing assigned to you right now.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-header">Consultations waiting for an outcome</div>
+      <ul class="list-group list-group-flush">
+        {% for a in needs_outcome %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ a.requester.get_username }} · {{ a.slot.starts_at|date:"Y-m-d H:i" }}</span>
+          <a class="btn btn-sm btn-primary" href="{% url 'dashboard:outcome' a.pk %}">Record outcome</a>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">All past consultations have an outcome.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">Upcoming consultations</div>
+      <ul class="list-group list-group-flush">
+        {% for a in upcoming %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ a.requester.get_username }}</span><small class="text-muted">{{ a.slot.starts_at|date:"Y-m-d H:i" }}</small>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No upcoming consultations.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-header">My follow-ups</div>
+      <ul class="list-group list-group-flush">
+        {% for o in follow_ups %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span><strong>{{ o.appointment.requester.get_username }}</strong> · due {{ o.follow_up_date|date:"Y-m-d" }}</span>
+            <form method="post" action="{% url 'dashboard:follow_up_done' o.pk %}">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-success" type="submit">Done</button>
+            </form>
+          </div>
+          {% if o.notes %}<small class="text-muted">{{ o.notes|truncatechars:80 }}</small>{% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No follow-ups pending.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if done_requests %}
+    <div class="card">
+      <div class="card-header">Recently resolved</div>
+      <ul class="list-group list-group-flush">
+        {% for req in done_requests %}
+        <li class="list-group-item"><a href="{% url 'requests:detail' req.reference %}"><code>{{ req.reference }}</code></a> {{ req.title }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

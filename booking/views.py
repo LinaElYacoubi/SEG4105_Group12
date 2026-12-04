@@ -20,7 +20,7 @@ def my_appointments(request):
     """Show the signed-in user's appointments and reschedule options."""
     appointments = (
         Appointment.objects.filter(requester=request.user)
-        .select_related('slot__staff')
+        .select_related('slot__staff', 'outcome')
         .order_by('-slot__starts_at')
     )
     free_slots = services.available_slots()[:50]
