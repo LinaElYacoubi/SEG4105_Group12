@@ -16,7 +16,12 @@
         {% if user.is_authenticated %}
         <li class="nav-item"><a class="nav-link" href="{% url 'requests:list' %}">Requests</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'requests:create' %}">New request</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'booking:slot_list' %}">Consultations</a></li>
+        {% if user_role == "support_staff" or is_coordinator %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:my_work' %}">My work</a></li>
+        {% endif %}
         {% if is_coordinator %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:coordinator' %}">Dashboard</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'accounts:users' %}">Users</a></li>
         {% endif %}
         {% endif %}

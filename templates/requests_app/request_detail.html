@@ -24,7 +24,20 @@
       </div>
     </div>
 
-    {% if is_staff_user %}
+    {% if assign_form %}
+    <div class="card mb-3">
+      <div class="card-header">{% if req.assigned_to %}Reassign{% else %}Assign to staff{% endif %}</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'dashboard:assign' req.reference %}" class="row g-2">{% csrf_token %}
+          <div class="col-md-4">{{ assign_form.staff }}</div>
+          <div class="col-md-6">{{ assign_form.note }}</div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Assign</button></div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if status_form %}
     <div class="card">
       <div class="card-header">Change status</div>
       <div class="card-body">
@@ -39,6 +52,21 @@
   </div>
 
   <div class="col-md-5">
+    {% if outcomes %}
+    <div class="card mb-3">
+      <div class="card-header">Consultation outcomes</div>
+      <ul class="list-group list-group-flush">
+        {% for o in outcomes %}
+        <li class="list-group-item">
+          <strong>{{ o.get_result_display }}</strong>
+          <small class="text-muted">· {{ o.appointment.slot.starts_at|date:"Y-m-d" }} with {{ o.appointment.slot.staff.get_username }}</small>
+          {% if o.notes %}<div class="small">{{ o.notes }}</div>{% endif %}
+          {% if o.follow_up_pending %}<div class="small text-warning-emphasis">Follow-up planned {{ o.follow_up_date|date:"Y-m-d" }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
     <div class="card">
       <div class="card-header">Status history</div>
       <ul class="list-group list-group-flush">

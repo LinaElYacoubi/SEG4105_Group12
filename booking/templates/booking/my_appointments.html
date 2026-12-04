@@ -4,13 +4,14 @@
 <h1>My appointments</h1>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Staff</th><th>Start (UTC)</th><th>Status</th><th>Actions</th></tr></thead>
+  <thead><tr><th>Staff</th><th>Start (UTC)</th><th>Status</th><th>Outcome</th><th>Actions</th></tr></thead>
   <tbody>
   {% for a in appointments %}
     <tr>
       <td>{{ a.slot.staff.username }}</td>
       <td>{{ a.slot.starts_at|date:"Y-m-d H:i" }}</td>
       <td>{{ a.get_status_display }}</td>
+      <td>{% if a.outcome %}{{ a.outcome.get_result_display }}{% if a.outcome.notes %}: {{ a.outcome.notes }}{% endif %}{% if a.outcome.follow_up_pending %} (follow-up {{ a.outcome.follow_up_date|date:"Y-m-d" }}){% endif %}{% else %}—{% endif %}</td>
       <td>
         {% if a.is_active %}
         <form method="post" action="{% url 'booking:cancel' a.pk %}">{% csrf_token %}
@@ -26,7 +27,7 @@
       </td>
     </tr>
   {% empty %}
-    <tr><td colspan="4">You have no appointments yet.</td></tr>
+    <tr><td colspan="5">You have no appointments yet.</td></tr>
   {% endfor %}
   </tbody>
 </table>
